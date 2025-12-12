@@ -13,11 +13,6 @@
         .form-tab.active { background: white; color: #2c5aa0; }
         .form-tab:hover { background: #d0d0d0; }
         .form-tab.active:hover { background: white; }
-        
-        /* ESTILO NUEVO PARA EL BOTÓN DE IMPORTAR */
-        .import-tab { background: #28a745; color: white; flex: 0.5; }
-        .import-tab:hover { background: #218838; }
-
         .form-content { display: none; padding: 30px; }
         .form-content.active { display: block; }
         .print-area { width: 8.5in; min-height: 11in; margin: 0 auto; background: white; padding: 0.75in; font-size: 12px; line-height: 1.4; }
@@ -45,19 +40,10 @@
         .action-buttons { margin-top: 40px; text-align: right; }
         .action-buttons button { background: #2c5aa0; color: white; border: none; padding: 12px 25px; border-radius: 5px; cursor: pointer; font-size: 16px; margin-left: 10px; }
         
-        /* ESTILOS DEL MODAL DE IMPORTACIÓN */
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
-        .modal-content { background: white; padding: 20px; border-radius: 8px; width: 90%; max-width: 500px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
-        .modal-title { font-size: 18px; font-weight: bold; margin-bottom: 10px; color: #2c5aa0; }
-        .modal-textarea { width: 100%; height: 200px; border: 1px solid #ccc; padding: 10px; font-family: monospace; font-size: 11px; margin-bottom: 15px; }
-        .modal-actions { text-align: right; }
-        .modal-close { background: #666; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; margin-right: 10px; }
-        .modal-save { background: #28a745; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
-
         @media print {
             body { background: white; padding: 0; margin: 0; font-size: 9.5pt; line-height: 1.15; }
             .container { box-shadow: none; border-radius: 0; max-width: none; }
-            .form-selector, .print-btn, .form-content:not(.active), .action-buttons, .modal-overlay { display: none !important; }
+            .form-selector, .print-btn, .form-content:not(.active), .action-buttons { display: none !important; }
             .form-content.active { display: block !important; padding: 0; }
             .print-area { width: 100%; min-height: auto; padding: 0.4in; margin: 0; }
             .header { margin-bottom: 12px; padding-bottom: 8px; }
@@ -79,10 +65,9 @@
     
     <div class="container">
         <div class="form-selector">
-            <button class="form-tab active" onclick="showForm('devolucion')">📋 Formulario de Devolución</button>
-            <button class="form-tab" onclick="showForm('recepcion')">📦 Formulario de Recepción</button>
-            <button class="form-tab" onclick="showForm('analisis')">📊 Petición de Análisis</button>
-            <button class="form-tab import-tab" onclick="abrirModalImportar()">📥 Pegar Datos Copiados</button>
+            <button class="form-tab active" onclick="showForm('devolucion')">📋 Formulario de Devolución de Dinero</button>
+            <button class="form-tab" onclick="showForm('recepcion')">📦 Formulario de Recepción de Mercadería</button>
+            <button class="form-tab" onclick="showForm('analisis')">📊 Petición de Análisis de Precios</button>
         </div>
         
         <div id="devolucion" class="form-content active">
@@ -505,36 +490,12 @@
         </div>
     </div>
     
-    <div class="modal-overlay" id="modal-importar">
-        <div class="modal-content">
-            <div class="modal-title">📋 Pegar Datos de Etiqueta</div>
-            <p style="margin-bottom: 10px; font-size: 13px; color: #666;">Copia el texto desde "Copiar Datos" y pégalo aquí:</p>
-            <textarea id="texto-importar" class="modal-textarea" placeholder="Ej:
-DE: SOC INV FUCAS SPA...
-DESTINATARIO: JUAN PEREZ...
-RUT DESTINATARIO: 12345678-9...
-NOTA DE VENTA: 12345..."></textarea>
-            <div class="modal-actions">
-                <button class="modal-close" onclick="cerrarModalImportar()">Cancelar</button>
-                <button class="modal-save" onclick="procesarDatosImportados()">Cargar Datos</button>
-            </div>
-        </div>
-    </div>
-
     <script>
         function showForm(formType) {
             document.querySelectorAll('.form-content').forEach(form => form.classList.remove('active'));
-            document.querySelectorAll('.form-tab').forEach(tab => {
-                // No quitar clase a los botones especiales como importar
-                if(!tab.classList.contains('import-tab')) {
-                    tab.classList.remove('active');
-                }
-            });
+            document.querySelectorAll('.form-tab').forEach(tab => tab.classList.remove('active'));
             document.getElementById(formType).classList.add('active');
-            
-            // Buscar el botón correspondiente al ID y activarlo
-            const activeBtn = Array.from(document.querySelectorAll('.form-tab')).find(btn => btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(formType));
-            if(activeBtn) activeBtn.classList.add('active');
+            event.currentTarget.classList.add('active');
         }
         
         function generarIdAlfanumerico(longitud) {
@@ -572,113 +533,33 @@ NOTA DE VENTA: 12345..."></textarea>
             }
         }
 
+        // --- NUEVA FUNCIÓN PARA ENVIAR E IMPRIMIR ---
         function handleSubmitAndPrint(formId) {
             const form = document.getElementById(formId);
             if (!form) return;
 
+            // 1. Preparar los datos específicos de cada formulario (tablas, etc.)
             if (formId === 'form-devolucion') {
-                document.getElementById('hidden-productos-dev').value = ''; 
+                document.getElementById('hidden-productos-dev').value = ''; // No hay tabla
             } else if (formId === 'form-recepcion') {
                 prepararFormularioParaEnvio('form-recepcion', 'tabla-recepcion', 'hidden-productos-rec');
             } else if (formId === 'form-analisis') {
                 prepararFormularioParaEnvio('form-analisis', 'tabla-analisis', 'hidden-productos-an');
             }
             
+            // 2. Enviar los datos del formulario en segundo plano
             const formData = new FormData(form);
             const url = form.action;
 
             fetch(url, {
                 method: 'POST',
                 body: formData,
-                mode: 'no-cors'
+                mode: 'no-cors' // Evita errores de CORS ya que no necesitamos leer la respuesta
             }).catch(error => console.error('Error al enviar el formulario:', error));
 
+            // 3. Abrir el diálogo de impresión inmediatamente
+            // La solicitud fetch continuará en segundo plano.
             window.print();
-        }
-
-        // --- FUNCIONES NUEVAS PARA IMPORTAR DATOS ---
-        function abrirModalImportar() {
-            document.getElementById('modal-importar').style.display = 'flex';
-            document.getElementById('texto-importar').value = '';
-            document.getElementById('texto-importar').focus();
-        }
-
-        function cerrarModalImportar() {
-            document.getElementById('modal-importar').style.display = 'none';
-        }
-
-        function procesarDatosImportados() {
-            const texto = document.getElementById('texto-importar').value;
-            if (!texto) return;
-
-            // Variables para almacenar datos encontrados
-            let rut = "";
-            let nombre = "";
-            let documento = ""; // Para nota de venta
-            let vendedor = "";
-            let telefono = "";
-            let direccion = "";
-            
-            // Procesar línea por línea
-            const lineas = texto.split('\n');
-            
-            lineas.forEach(linea => {
-                const limpio = linea.trim();
-                
-                // Lógica de detección basada en tus etiquetas
-                if (limpio.startsWith('RUT DESTINATARIO:')) {
-                    rut = limpio.substring('RUT DESTINATARIO:'.length).trim();
-                } else if (limpio.startsWith('DESTINATARIO:')) {
-                    nombre = limpio.substring('DESTINATARIO:'.length).trim();
-                } else if (limpio.startsWith('NOTA DE VENTA:')) {
-                    documento = limpio.substring('NOTA DE VENTA:'.length).trim();
-                } else if (limpio.startsWith('VENDEDOR:')) {
-                    // Extraer solo el nombre si hay un guion, ej: "JUAN - 99999" -> "JUAN"
-                    let vendRaw = limpio.substring('VENDEDOR:'.length).trim();
-                    if(vendRaw.includes('-')) {
-                        vendedor = vendRaw.split('-')[0].trim();
-                    } else {
-                        vendedor = vendRaw;
-                    }
-                } else if (limpio.startsWith('TELÉFONO DESTINO:')) {
-                    telefono = limpio.substring('TELÉFONO DESTINO:'.length).trim();
-                } else if (limpio.startsWith('DIRECCIÓN DESTINO:')) {
-                    direccion = limpio.substring('DIRECCIÓN DESTINO:'.length).trim();
-                }
-            });
-
-            // Determinar qué formulario está activo y rellenar
-            const formDevolucion = document.getElementById('devolucion').classList.contains('active');
-            const formRecepcion = document.getElementById('recepcion').classList.contains('active');
-            const formAnalisis = document.getElementById('analisis').classList.contains('active');
-
-            if (formDevolucion) {
-                if(rut) document.getElementById('rut-cliente').value = rut;
-                if(nombre) document.getElementById('nombre-cliente-dev').value = nombre;
-                if(documento) document.getElementById('numero-doc-dev').value = documento;
-                if(vendedor) document.getElementById('quien-solicita').value = vendedor; // Asumiendo que el vendedor solicita
-                // Disparar eventos para actualizar firmas
-                document.getElementById('quien-solicita').dispatchEvent(new Event('input'));
-            } 
-            else if (formRecepcion) {
-                if(rut) document.getElementById('rut-cliente-rec').value = rut;
-                if(nombre) document.getElementById('nombre-cliente-rec').value = nombre;
-                if(documento) document.getElementById('numero-doc-rec').value = documento;
-                // En recepción, el "vendedor" del envío quizás no sea el receptor, pero lo llenamos por si acaso
-                // o lo dejamos vacío si prefieres. Aquí lo lleno en "Receptor".
-                if(vendedor) document.getElementById('vendedor').value = vendedor; 
-                document.getElementById('vendedor').dispatchEvent(new Event('input'));
-            } 
-            else if (formAnalisis) {
-                if(rut) document.getElementById('rut-cliente-an').value = rut;
-                if(nombre) document.getElementById('nombre-cliente-an').value = nombre;
-                if(documento) document.getElementById('num-cotizacion').value = documento;
-                if(vendedor) document.getElementById('vendedor-an').value = vendedor;
-                document.getElementById('vendedor-an').dispatchEvent(new Event('input'));
-            }
-
-            alert('Datos cargados correctamente en el formulario activo.');
-            cerrarModalImportar();
         }
 
         document.addEventListener('DOMContentLoaded', function() {
