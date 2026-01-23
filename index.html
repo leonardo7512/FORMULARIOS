@@ -8,8 +8,8 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: Arial, sans-serif; background-color: #f5f5f5; padding: 20px; }
         .container { max-width: 800px; margin: 0 auto; background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); overflow: hidden; }
-        .form-selector { display: flex; background: #e0e0e0; }
-        .form-tab { flex: 1; padding: 15px; text-align: center; cursor: pointer; background: #e0e0e0; border: none; font-size: 16px; font-weight: bold; transition: background 0.3s; }
+        .form-selector { display: flex; background: #e0e0e0; flex-wrap: wrap; }
+        .form-tab { flex: 1; min-width: 200px; padding: 15px; text-align: center; cursor: pointer; background: #e0e0e0; border: none; font-size: 14px; font-weight: bold; transition: background 0.3s; }
         .form-tab.active { background: white; color: #2c5aa0; }
         .form-tab:hover { background: #d0d0d0; }
         .form-tab.active:hover { background: white; }
@@ -39,6 +39,9 @@
         .products-table input, .products-table select { width: 100%; border: 1px solid #ddd; padding: 4px; font-size: 11px; }
         .action-buttons { margin-top: 40px; text-align: right; }
         .action-buttons button { background: #2c5aa0; color: white; border: none; padding: 12px 25px; border-radius: 5px; cursor: pointer; font-size: 16px; margin-left: 10px; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .info-item { display: flex; align-items: baseline; }
+        .info-item label { min-width: 120px; margin-right: 10px; }
         
         @media print {
             body { background: white; padding: 0; margin: 0; font-size: 9.5pt; line-height: 1.15; }
@@ -58,6 +61,7 @@
             .underline-field { border-bottom: 1px solid #333 !important; }
             input[readonly] { background-color: #f0f0f0 !important; }
             .print-btn { display: none; }
+            .info-grid { gap: 8px; }
         }
     </style>
 </head>
@@ -65,9 +69,10 @@
     
     <div class="container">
         <div class="form-selector">
-            <button class="form-tab active" onclick="showForm('devolucion')">📋 Formulario de Devolución de Dinero</button>
-            <button class="form-tab" onclick="showForm('recepcion')">📦 Formulario de Recepción de Mercadería</button>
-            <button class="form-tab" onclick="showForm('analisis')">📊 Petición de Análisis de Precios</button>
+            <button class="form-tab active" onclick="showForm('devolucion')">📋 Devolución de Dinero</button>
+            <button class="form-tab" onclick="showForm('notacredito')">📄 Solicitud de Nota de Crédito</button>
+            <button class="form-tab" onclick="showForm('recepcion')">📦 Recepción de Mercadería</button>
+            <button class="form-tab" onclick="showForm('analisis')">📊 Análisis de Precios</button>
         </div>
         
         <div id="devolucion" class="form-content active">
@@ -116,7 +121,7 @@
                     </div>
                     
                     <div class="form-row">
-                        <div class="form-group" style="flex: 0.4;">
+                        <div class="form-group" style="flex: 0.3;">
                             <label for="tipo-doc-dev">Tipo Documento:</label>
                             <select id="tipo-doc-dev" name="tipoDocOriginal">
                                 <option>Nota de Venta</option>
@@ -124,9 +129,13 @@
                                 <option>Factura</option>
                             </select>
                         </div>
-                        <div class="form-group" style="flex: 0.6;">
+                        <div class="form-group" style="flex: 0.4;">
                             <label for="numero-doc-dev">Nº Documento Asociado:</label>
                             <input type="text" id="numero-doc-dev" name="numDocOriginal" class="underline-field" placeholder="Número del documento">
+                        </div>
+                        <div class="form-group" style="flex: 0.3;">
+                            <label for="nc-dev">NC (Nota de Crédito):</label>
+                            <input type="text" id="nc-dev" name="notaCredito" class="underline-field" placeholder="Nº NC">
                         </div>
                     </div>
                     
@@ -221,6 +230,119 @@
                             <div class="signature-line"></div>
                             <strong>Firma de Autorización</strong><br>
                             <span style="font-size: 11px;">Jefe de Ventas / Gerencia</span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- NUEVO FORMULARIO: SOLICITUD DE NOTA DE CRÉDITO -->
+        <div id="notacredito" class="form-content">
+            <div class="print-area">
+                <div class="header">
+                    <div class="logo-text">Aromaker</div>
+                    <div class="company-info">
+                        <div class="form-title">SOLICITUD DE NOTA DE CRÉDITO</div>
+                        <div class="form-subtitle">Formulario para emisión de nota de crédito</div>
+                    </div>
+                </div>
+                <form id="form-notacredito" method="POST" action="https://script.google.com/macros/s/AKfycbwfyvYojmS7R4hZZr4Yn-K7NZ398VifjpVKSTi4U3mgd4kcIHJVqsK1pAVDznngs6-K5Q/exec">
+                    <input type="hidden" name="formType" value="notacredito">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="folio-nc">Folio:</label>
+                            <input type="text" id="folio-nc" name="folio" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="fecha-nc">Fecha:</label>
+                            <input type="text" id="fecha-nc" name="fecha" readonly>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 20px 0 15px 0; color: #2c5aa0; border-bottom: 1px solid #ccc; padding-bottom: 8px;">INFORMACIÓN CLIENTE</h3>
+                    
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Razón social:</label>
+                            <input type="text" name="razonSocial" class="underline-field">
+                        </div>
+                        <div class="info-item">
+                            <label>Nombre:</label>
+                            <input type="text" id="vendedor-nc" name="nombreVendedor" class="underline-field">
+                        </div>
+                        <div class="info-item">
+                            <label>RUT:</label>
+                            <input type="text" name="rutCliente" class="underline-field">
+                        </div>
+                        <div class="info-item">
+                            <label>RUT:</label>
+                            <input type="text" name="rutVendedor" class="underline-field">
+                        </div>
+                        <div class="info-item">
+                            <label>NV:</label>
+                            <input type="text" name="nv" class="underline-field">
+                        </div>
+                        <div class="info-item">
+                            <label>Área:</label>
+                            <input type="text" name="area" class="underline-field">
+                        </div>
+                        <div class="info-item">
+                            <label>Doc. Tributario:</label>
+                            <input type="text" name="docTributario" class="underline-field">
+                        </div>
+                        <div class="info-item">
+                            <label>Teléfono:</label>
+                            <input type="text" name="telefono" class="underline-field">
+                        </div>
+                        <div class="info-item">
+                            <label>NC:</label>
+                            <input type="text" name="nc" class="underline-field">
+                        </div>
+                        <div class="info-item">
+                            <label>Correo electrónico:</label>
+                            <input type="email" name="correo" class="underline-field">
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 20px 0 15px 0; color: #2c5aa0; border-bottom: 1px solid #ccc; padding-bottom: 8px;">SOLICITUD</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group full">
+                            <textarea name="solicitud" rows="3" placeholder="Describa la solicitud..." style="width: 100%;"></textarea>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 20px 0 15px 0; color: #2c5aa0; border-bottom: 1px solid #ccc; padding-bottom: 8px;">OBSERVACIONES</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group full">
+                            <textarea name="observaciones" rows="4" style="width: 100%;"></textarea>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 20px 0 15px 0; color: #2c5aa0; border-bottom: 1px solid #ccc; padding-bottom: 8px;">DOCUMENTACIÓN REEMPLAZO</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group full">
+                            <textarea name="docReemplazo" rows="2" placeholder="No corresponde" style="width: 100%;"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button type="button" onclick="handleSubmitAndPrint('form-notacredito')">🖨️ Imprimir</button>
+                    </div>
+                    
+                    <div class="signature-section">
+                        <div class="signature-box">
+                            <div class="signature-line"></div>
+                            <strong>Firma Vendedor</strong><br>
+                            <span style="font-size: 11px;" id="nombre-vendedor-nc-firma">Nombre del vendedor</span>
+                        </div>
+                        <div class="signature-box">
+                            <div class="signature-line"></div>
+                            <strong>Autoriza</strong><br>
+                            <span style="font-size: 11px;">Por Ventas/ADM</span>
                         </div>
                     </div>
                 </form>
@@ -533,32 +655,28 @@
             }
         }
 
-        // --- NUEVA FUNCIÓN PARA ENVIAR E IMPRIMIR ---
         function handleSubmitAndPrint(formId) {
             const form = document.getElementById(formId);
             if (!form) return;
 
-            // 1. Preparar los datos específicos de cada formulario (tablas, etc.)
             if (formId === 'form-devolucion') {
-                document.getElementById('hidden-productos-dev').value = ''; // No hay tabla
+                document.getElementById('hidden-productos-dev').value = '';
             } else if (formId === 'form-recepcion') {
                 prepararFormularioParaEnvio('form-recepcion', 'tabla-recepcion', 'hidden-productos-rec');
             } else if (formId === 'form-analisis') {
                 prepararFormularioParaEnvio('form-analisis', 'tabla-analisis', 'hidden-productos-an');
             }
+            // No hay tabla en form-notacredito
             
-            // 2. Enviar los datos del formulario en segundo plano
             const formData = new FormData(form);
             const url = form.action;
 
             fetch(url, {
                 method: 'POST',
                 body: formData,
-                mode: 'no-cors' // Evita errores de CORS ya que no necesitamos leer la respuesta
+                mode: 'no-cors'
             }).catch(error => console.error('Error al enviar el formulario:', error));
 
-            // 3. Abrir el diálogo de impresión inmediatamente
-            // La solicitud fetch continuará en segundo plano.
             window.print();
         }
 
@@ -567,7 +685,7 @@
             const fechaActual = String(hoy.getDate()).padStart(2, '0') + '/' + String(hoy.getMonth() + 1).padStart(2, '0') + '/' + hoy.getFullYear();
             const horaActual = String(hoy.getHours()).padStart(2, '0') + ':' + String(hoy.getMinutes()).padStart(2, '0');
 
-            // Inicializar formulario de Devolución
+            // Formulario de Devolución
             const quienSolicita = document.getElementById('quien-solicita');
             const nombreSolicitanteFirma = document.getElementById('nombre-solicitante-firma');
             if (quienSolicita) {
@@ -579,7 +697,18 @@
             document.getElementById('fecha-devolucion').value = fechaActual;
             document.getElementById('hora-devolucion').value = horaActual;
 
-            // Inicializar formulario de Recepción
+            // Formulario de Nota de Crédito
+            const vendedorNC = document.getElementById('vendedor-nc');
+            const nombreVendedorNCFirma = document.getElementById('nombre-vendedor-nc-firma');
+            if (vendedorNC) {
+                vendedorNC.addEventListener('input', function() {
+                    nombreVendedorNCFirma.textContent = this.value || 'Nombre del vendedor';
+                });
+            }
+            document.getElementById('folio-nc').value = generarIdAlfanumerico(4);
+            document.getElementById('fecha-nc').value = fechaActual;
+
+            // Formulario de Recepción
             const vendedor = document.getElementById('vendedor');
             const nombreVendedorFirma = document.getElementById('nombre-vendedor-firma');
             if (vendedor) {
@@ -591,7 +720,7 @@
             document.getElementById('fecha-recepcion').value = fechaActual;
             document.getElementById('hora-recepcion').value = horaActual;
 
-            // Inicializar formulario de Análisis de Precios
+            // Formulario de Análisis de Precios
             const vendedorAnalisis = document.getElementById('vendedor-an');
             const nombreVendedorAnalisis = document.getElementById('nombre-vendedor-analisis');
             if (vendedorAnalisis) {
