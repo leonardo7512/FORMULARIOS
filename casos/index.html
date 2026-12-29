@@ -86,8 +86,8 @@ const OP={canal:['Web','Nota de venta','Mercado Libre','Falabella','Ripley','Wal
 const PASOS=['Recepción de mercadería','Autorización cambio / devolución','Hoja de consumo / reposición de stock','Nota de crédito','Refacturación','Devolución del dinero','Envío / retiro'];
 const hoy=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
 const dia=f=>f?f.split('-').reverse().join('/'):'';
-// Dirección del Apps Script que busca el pedido y guarda el caso. Vacía: sin conexión.
-const SERVICIO='';
+// Dirección del Apps Script que busca el pedido y guarda el caso.
+const SERVICIO='https://script.google.com/macros/s/AKfycbwbHJmqP7NPcCvsSyppkjKrDirvfAHJiKIJK_hOYKWX-mD7tDxP5MwkRFakR0y57a_fqg/exec';
 const AUTO=['vend','ejec','verif','armado'];
 const vacio=()=>({fecha:hoy(),id:'',numero:'',clave:'',resp:'',num:'',canal:'',vend:'',ejec:'',verif:'',armado:'',tipo:'',donde:'',error:'',falla:'',dError:'',dFalla:'',pasos:PASOS.map(()=>({r:'',f:'',l:''}))});
 let E=vacio();
