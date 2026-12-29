@@ -123,7 +123,7 @@ const ver=n=>{ambos=n===3;$('marco').hidden=n===1;$('form').hidden=n!==1;for(con
 for(const i of[1,2,3])$('b'+i).onclick=()=>ver(i);
 const ro=new ResizeObserver(()=>{if(!$('marco').hidden)$('hoja').style.transform='scale('+$('marco').clientWidth/816+')'});ro.observe($('marco'));
 addEventListener('beforeprint',hoja);addEventListener('resize',()=>crece());
-// Guarda el caso en el libro "Casos" y después su hoja en PDF.
+// Guarda el caso en la pestaña "Casos" del log y después su hoja en PDF.
 const dice=t=>{$('estado').textContent=t;};
 const falta=()=>[[E.fecha,'la fecha'],[E.resp.trim(),'el responsable'],[E.canal,'el canal de ventas'],[E.num.trim(),'el número'],[E.tipo,'si es error o falla'],
  ...(E.tipo==='Error'?[[E.donde,'dónde fue el error'],[E.error,'qué pasó'],[E.error!=='Otro'||E.dError.trim(),'el detalle']]:E.tipo==='Falla'?[[E.falla,'qué falla tiene'],[E.falla!=='Otro'||E.dFalla.trim(),'el detalle']]:[])].filter(x=>!x[0]).map(x=>x[1]);
@@ -150,7 +150,7 @@ $('guardar').onclick=async()=>{
  const {id:_,numero:__,clave:___,...datos}=E,b=$('guardar');for(const n of[b,$('limpiar')])n.disabled=true;$('form').inert=true;dice('Guardando el caso…');
  try{
   const x=await envia({...datos,id:E.id,fecha:dia(E.fecha)});caso.numero=x.numero;b.textContent='Guardar cambios';ver(2);dice('Caso N° '+x.numero+' guardado. Subiendo la hoja…');
-  try{await envia({id:caso.id,pdf:await pdfHoja()});dice('Caso N° '+x.numero+' guardado en el libro Casos, con su hoja en PDF.');}
+  try{await envia({id:caso.id,pdf:await pdfHoja()});dice('Caso N° '+x.numero+' guardado en la hoja Casos, con su hoja en PDF.');}
   catch(e){dice('El caso N° '+x.numero+' quedó guardado, pero su hoja en PDF no se subió. Vuelve a Formulario y toca Guardar cambios.');}
  }catch(e){dice('No se confirmó el guardado. Tus datos siguen aquí: revisa la conexión y toca Guardar otra vez. No se duplicará.');}
  for(const n of[b,$('limpiar')])n.disabled=false;$('form').inert=false;
