@@ -37,7 +37,7 @@ td input{min-height:44px;border-color:transparent;background:transparent}td inpu
 .li{display:flex;gap:6px}.li button{min-height:44px;padding:0 10px;border:1.5px solid var(--linea);border-radius:8px;background:var(--campo);font-weight:600;cursor:pointer}
 .li button[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:#fff}
 nav{display:flex;gap:10px;margin-top:16px}nav button{flex:1;padding:6px;line-height:1.2;min-height:48px;border:1.5px solid var(--linea);border-radius:10px;background:var(--campo);font-weight:600;cursor:pointer}#imprimir,nav button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff}
-.obs,#obsAntes{white-space:pre-line;overflow-wrap:anywhere}#ya,#resta{margin:16px 0 0;padding:10px 14px;border-radius:10px;background:var(--cab);font-weight:600}#ya p{margin:0}
+.obs,#obsAntes{white-space:pre-line;overflow-wrap:anywhere}#ya,#resta{margin:16px 0 0;padding:10px 14px;border-radius:10px;background:var(--cab);font-weight:600}#ya p{margin:0}#aso{padding-top:8px;font-weight:400}#aso a{display:inline-block;padding:8px 0;font-weight:700;color:inherit}
 #lista{margin-top:16px;display:grid;gap:10px}#lista button{min-height:50px;text-align:start;padding:14px 16px;border:1.5px solid var(--linea);border-radius:10px;background:var(--campo);cursor:pointer}#lista b{font:700 19px/1.25 "Inter Tight",Inter,sans-serif}#lista span{display:block;overflow-wrap:anywhere}#lista .g{color:var(--sub)}#lista .obs{border-top:1px solid var(--linea);margin-top:8px;padding-top:8px}#lista .ok{background:var(--azul);color:#fff;text-align:center;font-weight:600}
 .bus{display:flex;gap:10px}.bus button,#varios button{min-height:48px;padding:8px 18px;border:1.5px solid var(--linea);border-radius:10px;background:var(--campo);font-weight:600;cursor:pointer}.bus button{flex:none}.bus button{background:var(--azul);border-color:var(--azul);color:#fff}
 #varios{display:grid;gap:8px}#varios button{text-align:start}#aviso{margin:8px 0}#aviso:empty{display:none}
@@ -65,7 +65,7 @@ thead{display:none}tr{display:grid;grid-template-columns:3fr 3fr;gap:8px;padding
 <nav><button type="button" id="b1" aria-pressed="true">Formulario</button><button type="button" id="b2" aria-pressed="false">Hoja del caso</button><button type="button" id="b3" aria-pressed="false">Error y falla</button></nav>
 <nav><button type="button" id="b4" aria-pressed="false">Casos guardados</button><button type="button" id="limpiar">Nuevo caso</button><button type="button" id="imprimir">Imprimir</button></nav>
 <div id="marco" hidden><div id="hoja"></div></div>
-<div id="ya" hidden><p id="yaT"></p></div>
+<div id="ya" hidden><p id="yaT"></p><p id="aso" hidden>Falta reclamar la caja si sigue en «Por asociar». <a id="asoL" target="_blank" rel="noopener">Asociar la devolución</a></p></div>
 <div id="vCasos" hidden><label class="d" for="q">Buscar el caso</label><input id="q" type="search" autocomplete="off" placeholder="N° de caso, pedido o producto">
 <nav><button type="button" id="fA" aria-pressed="true">Abiertos</button><button type="button" id="fC" aria-pressed="false">Completos</button><button type="button" id="act">Actualizar</button></nav><div id="lista"></div></div>
 <div id="form"><p id="resta" role="status" hidden></p><section><label for="fecha">Fecha</label><input id="fecha" type="date"></section>
@@ -135,7 +135,13 @@ const hoja=()=>{
  if(h.scrollHeight>h.clientHeight&&obs.children.length>4)obs.lastChild.remove();
  h.style.transform='scale('+m.clientWidth/816+')';m.hidden=oculto;
 };
-const ver=n=>{ambos=n===3;$('marco').hidden=n===1||n===4;$('form').hidden=n!==1;$('vCasos').hidden=n!==4;for(const i of[1,2,3,4])$('b'+i).setAttribute('aria-pressed',i===n);$('ya').hidden=!E.numero||n>2;$('yaT').textContent=E.abierto?'Estás corrigiendo el caso N° '+E.numero+'.':'Caso N° '+E.numero+' guardado. Para registrar otro, toca Nuevo caso.';if(n===1)crece();else if(n<4)hoja();};
+// Desde el caso, abre su devolución en Asociar con la venta y el producto ya escritos.
+const asocia=()=>{
+ const v=E.id.startsWith('dev-')&&!!E.numero;$('aso').hidden=!v;if(!v)return;
+ const canal={Web:'Web / Shopify',Otra:''}[E.canal]??E.canal,q=new URLSearchParams({canal,doc:E.num.trim(),vend:canal==='Nota de venta'?E.vend:'',prod:(E.tipo==='Error'?E.dError:E.dFalla).slice(0,300)});
+ $('asoL').href='https://leonardo7512.github.io/REGPEDIDOS/#asociar='+E.id.toUpperCase()+'&'+q;
+};
+const ver=n=>{ambos=n===3;$('marco').hidden=n===1||n===4;$('form').hidden=n!==1;$('vCasos').hidden=n!==4;for(const i of[1,2,3,4])$('b'+i).setAttribute('aria-pressed',i===n);$('ya').hidden=!E.numero||n>2;$('yaT').textContent=E.abierto?'Estás corrigiendo el caso N° '+E.numero+'.':'Caso N° '+E.numero+' guardado. Para registrar otro, toca Nuevo caso.';asocia();if(n===1)crece();else if(n<4)hoja();};
 for(const i of[1,2,3])$('b'+i).onclick=()=>{dice('');ver(i);};
 const ro=new ResizeObserver(()=>{if(!$('marco').hidden)$('hoja').style.transform='scale('+$('marco').clientWidth/816+')'});ro.observe($('marco'));
 addEventListener('beforeprint',hoja);addEventListener('resize',()=>crece());
