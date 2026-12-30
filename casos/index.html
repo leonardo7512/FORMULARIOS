@@ -37,7 +37,7 @@ td input{min-height:44px;border-color:transparent;background:transparent}td inpu
 .li{display:flex;gap:6px}.li button{min-height:44px;padding:0 10px;border:1.5px solid var(--linea);border-radius:8px;background:var(--campo);font-weight:600;cursor:pointer}
 .li button[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:#fff}
 nav{display:flex;gap:10px;margin-top:16px}nav button{flex:1;padding:6px;line-height:1.2;min-height:48px;border:1.5px solid var(--linea);border-radius:10px;background:var(--campo);font-weight:600;cursor:pointer}#imprimir,nav button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff}
-.obs,#obsAntes{white-space:pre-line;overflow-wrap:anywhere}#ya{margin-top:16px;padding:10px 14px;border-radius:10px;background:var(--cab);font-weight:600}#ya p{margin:0}
+.obs,#obsAntes{white-space:pre-line;overflow-wrap:anywhere}#ya,#resta{margin:16px 0 0;padding:10px 14px;border-radius:10px;background:var(--cab);font-weight:600}#ya p{margin:0}
 #lista{margin-top:16px;display:grid;gap:10px}#lista button{min-height:50px;text-align:start;padding:14px 16px;border:1.5px solid var(--linea);border-radius:10px;background:var(--campo);cursor:pointer}#lista b{font:700 19px/1.25 "Inter Tight",Inter,sans-serif}#lista span{display:block;overflow-wrap:anywhere}#lista .g{color:var(--sub)}#lista .obs{border-top:1px solid var(--linea);margin-top:8px;padding-top:8px}#lista .ok{background:var(--azul);color:#fff;text-align:center;font-weight:600}
 .bus{display:flex;gap:10px}.bus button,#varios button{min-height:48px;padding:8px 18px;border:1.5px solid var(--linea);border-radius:10px;background:var(--campo);font-weight:600;cursor:pointer}.bus button{flex:none}.bus button{background:var(--azul);border-color:var(--azul);color:#fff}
 #varios{display:grid;gap:8px}#varios button{text-align:start}#aviso{margin:8px 0}#aviso:empty{display:none}
@@ -68,7 +68,7 @@ thead{display:none}tr{display:grid;grid-template-columns:3fr 3fr;gap:8px;padding
 <div id="ya" hidden><p id="yaT"></p></div>
 <div id="vCasos" hidden><label class="d" for="q">Buscar el caso</label><input id="q" type="search" autocomplete="off" placeholder="N° de caso, pedido o producto">
 <nav><button type="button" id="fA" aria-pressed="true">Abiertos</button><button type="button" id="fC" aria-pressed="false">Completos</button><button type="button" id="act">Actualizar</button></nav><div id="lista"></div></div>
-<div id="form"><section><label for="fecha">Fecha</label><input id="fecha" type="date"></section>
+<div id="form"><p id="resta" role="status" hidden></p><section><label for="fecha">Fecha</label><input id="fecha" type="date"></section>
 <section><label for="resp"><b>0</b>Responsable</label><input id="resp" maxlength="60" autocomplete="off"></section>
 <section><h2><b>1</b>Canal de ventas</h2><div class="op" data-k="canal"></div></section>
 <section><label for="num"><b>2</b><span id="numT">N° de pedido</span></label>
@@ -78,10 +78,10 @@ thead{display:none}tr{display:grid;grid-template-columns:3fr 3fr;gap:8px;padding
 <div><label class="d" for="ejec">Ejecutor</label><input id="ejec" maxlength="30" autocomplete="off"></div>
 <div><label class="d" for="verif">Fecha de verificación</label><input id="verif" maxlength="20" autocomplete="off"></div>
 <div><label class="d" for="armado">Armado por</label><input id="armado" maxlength="30" autocomplete="off"></div></div></section>
-<section><h2><b>3</b>¿Error o falla?</h2><div class="op d2 gr" data-k="tipo"></div>
+<section><h2><b>3</b>¿Error, falla o devolución?</h2><div class="op d3 gr" data-k="tipo"></div>
 <div id="donde"><h3>Dónde fue el error</h3><div class="op d3 err" data-k="donde"></div></div></section>
 <section id="s4a"><h2><b>4A</b>Qué pasó</h2><div class="op err" data-k="error"></div><label class="d" for="dError">Detalle</label><textarea id="dError" rows="2" maxlength="400" placeholder="Escribe qué pasó"></textarea></section>
-<section id="s4b"><h2><b>4B</b>Qué falla tiene</h2><div class="op d3" data-k="falla"></div><label class="d" for="dFalla">Detalle</label><textarea id="dFalla" rows="2" maxlength="400" placeholder="Escribe el producto y qué falla tiene"></textarea></section>
+<section id="s4b"><h2><b>4B</b><span id="s4bT">Qué falla tiene</span></h2><div class="op d3" id="fallas" data-k="falla"></div><label class="d" for="dFalla">Detalle</label><textarea id="dFalla" rows="2" maxlength="400" placeholder="Escribe el producto y qué falla tiene"></textarea></section>
 <section><h2>Pasos a seguir</h2><p>Marcar cada paso completado. Si no corresponde, indicar N/A.</p>
 <table><thead><tr><th style="width:38%">Paso</th><th>Responsable</th><th style="width:19%">Fecha</th><th style="width:150px">Listo</th></tr></thead><tbody id="pasos"></tbody></table></section>
 <section><h2>Observaciones</h2><div id="obsAntes"></div><label class="d" for="obsNueva">Agregar observación de ventas</label><textarea id="obsNueva" rows="2" maxlength="1000" placeholder="Se suma a las anteriores, sin borrarlas"></textarea></section>
@@ -91,7 +91,7 @@ thead{display:none}tr{display:grid;grid-template-columns:3fr 3fr;gap:8px;padding
 <script src="html2canvas.min.js" defer></script>
 <script src="lista.js?v=3"></script>
 <script>{
-const OP={canal:['Web','Nota de venta','Mercado Libre','Falabella','Ripley','Walmart','Paris','Otra'],tipo:['Error','Falla'],donde:['Publicación','Bodega','Canal de ventas'],error:['Faltantes','Color','Formato','Otro'],falla:['No enciende','No calienta','Pieza rota','Líquido derramado','Mal embalaje','Otro']};
+const OP={canal:['Web','Nota de venta','Mercado Libre','Falabella','Ripley','Walmart','Paris','Otra'],tipo:['Error','Falla','Devolución'],donde:['Publicación','Bodega','Canal de ventas'],error:['Faltantes','Color','Formato','Otro'],falla:['No enciende','No calienta','Pieza rota','Líquido derramado','Mal embalaje','Otro']};
 const PASOS=['Recepción de mercadería','Autorización cambio / devolución','Hoja de consumo / reposición de stock','Nota de crédito','Refacturación','Devolución del dinero','Envío / retiro'];
 const hoy=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
 const dia=f=>f?f.split('-').reverse().join('/'):'';
@@ -105,7 +105,7 @@ const $=i=>document.getElementById(i);
 const crece=()=>['dError','dFalla','obsNueva'].forEach(k=>{const t=$(k);t.style.height='auto';if(t.scrollHeight)t.style.height=t.scrollHeight+4+'px'});
 const pinta=()=>{
  document.querySelectorAll('.op button').forEach(b=>b.setAttribute('aria-pressed',E[b.parentNode.dataset.k]===b.dataset.v));
- const e=E.tipo==='Error',f=E.tipo==='Falla';$('donde').hidden=!e;$('s4a').hidden=!e;$('s4b').hidden=!f;crece();
+ const e=E.tipo==='Error',f=E.tipo==='Falla',d=E.tipo==='Devolución';if(d)E.falla='';$('donde').hidden=!e;$('s4a').hidden=!e;$('s4b').hidden=!f&&!d;$('fallas').hidden=d;$('s4bT').textContent=d?'Qué devolvió':'Qué falla tiene';crece();
  const nv=E.canal==='Nota de venta';$('numT').textContent=nv?'N° de nota de venta':'N° de pedido';$('cVend').hidden=!!E.canal&&!nv;
  document.querySelectorAll('.li button').forEach(b=>b.setAttribute('aria-pressed',E.pasos[b.dataset.i].l===b.dataset.l));
 };
@@ -113,12 +113,12 @@ const esc=t=>String(t||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let ambos=false; // hoja en blanco con Error y Falla juntos
 const casillas=(k,tres)=>`<div class="c${tres?' '+(tres===1?'tres':tres):''}">`+OP[k].map(v=>`<span><i>${!ambos&&E[k]===v?'X':''}</i>${v}</span>`).join('')+'</div>';
 const raya=(t,v,m)=>`<div${m?' class="m"':''}><h4>${t}</h4><div class="v">${ambos?'':esc(v)}</div></div>`;
-const caso=(e,f)=>`<h4>Tipo</h4>${casillas('tipo')}${e?`<h4>Dónde fue el error</h4>${casillas('donde',1)}<h4>Qué pasó</h4>${casillas('error')}<div class="v">${esc(E.dError)}</div>`:''}${f?`<h4>Qué falla tiene</h4>${casillas('falla',1)}<div class="v">${esc(E.dFalla)}</div>`:''}`;
+const caso=(e,f)=>`<h4>Tipo</h4>${casillas('tipo')}${e?`<h4>Dónde fue el error</h4>${casillas('donde',1)}<h4>Qué pasó</h4>${casillas('error')}<div class="v">${esc(E.dError)}</div>`:''}${f?`<h4>Qué falla tiene</h4>${casillas('falla',1)}<div class="v">${esc(E.dFalla)}</div>`:''}${!e&&!f?`<h4>Qué devolvió</h4><div class="v">${esc(E.dFalla)}</div>`:''}`;
 const dos=()=>`<div class="dos"><div><h3><i></i>Error</h3><h4>Dónde fue el error</h4>${casillas('donde','una')}<h4>Qué pasó</h4>${casillas('error','par')}<h4>Detalle</h4>${'<div class="v"></div>'.repeat(3)}</div><div><h3><i></i>Falla</h3><h4>Qué falla tiene</h4>${casillas('falla','una')}<h4>Detalle</h4>${'<div class="v"></div>'.repeat(3)}</div></div>`;
 // Todo va en una carta: si el texto crece, la letra se achica hasta que quepa.
 const hoja=()=>{
  const m=$('marco'),oculto=m.hidden;m.hidden=false; // oculta no se puede medir
- const h=$('hoja'),logo=document.querySelector('header img').src,e=E.tipo!=='Falla',f=E.tipo!=='Error',conVend=ambos||!E.canal||E.canal==='Nota de venta';
+ const h=$('hoja'),logo=document.querySelector('header img').src,d=E.tipo==='Devolución',e=E.tipo!=='Falla'&&!d,f=E.tipo!=='Error'&&!d,conVend=ambos||!E.canal||E.canal==='Nota de venta';
  // En el papel van las notas hasta 700 letras; completas quedan en la planilla.
  const todas=ambos?'':[E.obs,E.obsNueva.trim()&&'Ventas: '+E.obsNueva.trim()].filter(Boolean).join('\n').replace(/\n+/g,' / '),notas=todas.length>700?todas.slice(0,680)+'… (sigue en la planilla)':todas;
  h.innerHTML=`<div class="t"><h2>Casos AROMAKER${!ambos&&E.numero?' · N° '+esc(E.numero):''}</h2><img alt="AROMAKER" src="${logo}"></div>
@@ -143,7 +143,7 @@ addEventListener('beforeprint',hoja);addEventListener('resize',()=>crece());
 const dice=t=>{$('estado').textContent=t;};
 // El caso de una devolución puede guardarse antes de saber de qué venta es.
 const deDev=()=>E.id.startsWith('dev-');
-const falta=()=>[[E.fecha,'la fecha'],[E.resp.trim(),'el responsable'],[E.canal||deDev(),'el canal de ventas'],[E.num.trim()||deDev(),'el número'],[E.tipo,'si es error o falla'],
+const falta=()=>[[E.fecha,'la fecha'],[E.resp.trim(),'el responsable'],[E.canal||deDev(),'el canal de ventas'],[E.num.trim()||deDev(),'el número'],[E.tipo,'si es error, falla o devolución'],
  ...(E.tipo==='Error'?[[E.donde,'dónde fue el error'],[E.error,'qué pasó'],[E.error!=='Otro'||E.dError.trim(),'el detalle']]:E.tipo==='Falla'?[[E.falla,'qué falla tiene'],[E.falla!=='Otro'||E.dFalla.trim(),'el detalle']]:[])].filter(x=>!x[0]).map(x=>x[1]);
 const envia=async d=>{const c=new AbortController(),z=setTimeout(()=>c.abort(),60000);try{const x=await (await fetch(SERVICIO,{method:'POST',body:JSON.stringify({...d,codigo}),signal:c.signal})).json();revisa(x);if(x.cambio)throw Error('cambio');if(!x.ok)throw Error(x.error);return x;}finally{clearTimeout(z);}};
 // PDF de una página carta con la imagen de la hoja.
@@ -203,15 +203,18 @@ const deDevolucion=async id=>{
  try{d=await consulta('dev='+encodeURIComponent(id));if(!('dev' in d))throw Error('version');
   if(d.numero){$('form').inert=false;return abre(d.numero);}
   const x=d.dev;if(!x)throw Error('no');
-  turno++;sucio=false;avisa('');inicio({...vacio(),id:x.id.toLowerCase(),abierto:true,obs:x.obs,canal:x.canal,num:x.num,vend:x.vend,tipo:x.tipo,dError:x.tipo==='Error'?x.detalle:'',dFalla:x.tipo==='Error'?'':x.detalle,
-   pasos:PASOS.map((_,i)=>i?{r:'',f:'',l:''}:{r:x.recibido,f:x.fecha,l:'Listo'})});
-  dice('');avisa(x.num?'':'Sin venta asociada. Puedes guardar el caso igual y completarlo después.');quizas();
+  turno++;sucio=false;avisa('');inicio({...vacio(),id:x.id.toLowerCase(),abierto:true,obs:x.obs,resp:x.resp||'',canal:x.canal,num:x.num,vend:x.vend,tipo:x.tipo,dError:x.tipo==='Error'?x.detalle:'',dFalla:x.tipo==='Error'?'':x.detalle,
+   pasos:PASOS.map((_,i)=>i?{r:'',f:'',l:(x.na||[]).includes(i)?'N/A':''}:{r:x.recibido,f:x.fecha,l:'Listo'})});
+  avisa(x.num?'':'Sin venta asociada. Puedes guardar el caso igual y completarlo después.');quizas();dice('');resta();
  }catch(e){dice(e.message==='codigo'?'Escribe el código del equipo y vuelve a abrir el enlace.':e.message==='version'?'Falta actualizar el script para crear casos desde una devolución.':e.message==='no'?'No encontré esa devolución en la planilla.':'No pude abrir la devolución. Revisa la conexión y vuelve a tocar el enlace.');}
  $('form').inert=false;
 };
 $('imprimir').onclick=()=>{if(!$('vCasos').hidden)ver(2);hoja();window.print();};
 // Avisa antes de perder algo escrito y sin guardar.
-let sucio=false;const cambia=()=>{sucio=true;};$('form').addEventListener('input',cambia);$('form').addEventListener('click',x=>{if(x.target.closest('.op button,.li button'))cambia();});
+let sucio=false;const cambia=()=>{sucio=true;};
+// En un caso nuevo que viene de una devolución, dice arriba qué falta para guardarlo.
+const resta=()=>{const f=falta(),v=deDev()&&!E.numero;$('resta').hidden=!v;if(v)$('resta').textContent='Datos de la devolución cargados. '+(f.length?'Falta completar: '+f.join(', ')+'.':'Revísalos y toca Guardar caso.');};
+$('form').addEventListener('input',()=>resta());$('form').addEventListener('click',()=>resta());$('form').addEventListener('input',cambia);$('form').addEventListener('click',x=>{if(x.target.closest('.op button,.li button'))cambia();});
 const sigue=()=>!sucio||confirm('Hay datos sin guardar en el formulario. ¿Quieres descartarlos?');
 $('limpiar').onclick=()=>{if(!sigue())return;sucio=false;E=vacio();ver(1);turno++;buscado='';avisa('');dice('');inicio(vacio());};
 // Código del equipo: solo si el script lo pide. Queda recordado en este equipo.
@@ -221,7 +224,7 @@ const revisa=d=>{if(d.codigo){$('pide').hidden=false;$('codigo').value='';$('cod
 // Busca el pedido y completa Vendedor, Ejecutor, Fecha de verificación y Armado por.
 let turno=0,buscado='';
 const avisa=t=>{$('aviso').textContent=t;$('varios').innerHTML='';};
-const usa=x=>{if(x.canal)E.canal=x.canal;buscado=E.num.trim()+'|'+E.canal;for(const k of AUTO)$(k).value=E[k]=String(x[k]||'');pinta();avisa(x.aviso||'Datos encontrados en la planilla. Revísalos antes de imprimir.');};
+const usa=x=>{if(x.canal)E.canal=x.canal;buscado=E.num.trim()+'|'+E.canal;for(const k of AUTO)$(k).value=E[k]=String(x[k]||'');if(deDev()&&!E.numero&&!E.resp)$('resp').value=E.resp=E.vend;pinta();resta();avisa(x.aviso||'Datos encontrados en la planilla. Revísalos antes de imprimir.');};
 const busca=async()=>{
  const n=E.num.trim();
  if(!n)return avisa('Escribe el número para buscar.');
@@ -251,12 +254,12 @@ const inicio=d=>{
  document.querySelectorAll('.op').forEach(o=>{const k=o.dataset.k;o.innerHTML=OP[k].map(v=>`<button type="button" data-v="${v}">${v}</button>`).join('');
   o.onclick=x=>{const b=x.target.closest('button');if(b){E[k]=E[k]===b.dataset.v&&k!=='tipo'?'':b.dataset.v;pinta();if(k==='canal')quizas();if(E[k]==='Otro')$(k==='error'?'dError':'dFalla').focus();}}});
  // Si escribe sin elegir una opción, queda en Otro.
- for(const [k,o] of[['dError','error'],['dFalla','falla']]){$(k).value=E[k]||'';$(k).oninput=x=>{E[k]=x.target.value;if(E[k].trim()&&!E[o])E[o]='Otro';pinta();};}
+ for(const [k,o] of[['dError','error'],['dFalla','falla']]){$(k).value=E[k]||'';$(k).oninput=x=>{E[k]=x.target.value;if(E[k].trim()&&!E[o]&&E.tipo!=='Devolución')E[o]='Otro';pinta();};}
  $('obsAntes').textContent=E.obs;for(const k of['fecha','resp','num','obsNueva',...AUTO]){$(k).value=E[k];$(k).oninput=x=>{E[k]=x.target.value;if(k==='obsNueva')crece();};}
  $('pasos').innerHTML=PASOS.map((p,i)=>`<tr><th scope="row">${p}</th><td><input id="r${i}" data-i="${i}" data-c="r" maxlength="40" aria-label="Responsable: ${p}" placeholder="Responsable"></td><td><input id="f${i}" data-i="${i}" data-c="f" maxlength="10" aria-label="Fecha: ${p}" placeholder="Fecha"></td><td><div class="li"><button type="button" data-i="${i}" data-l="Listo" aria-label="${p}: listo">Listo</button><button type="button" data-i="${i}" data-l="N/A" aria-label="${p}: no corresponde">N/A</button></div></td></tr>`).join('');
  document.querySelectorAll('#pasos input').forEach(n=>{const o=E.pasos[n.dataset.i];n.value=o[n.dataset.c];n.oninput=()=>{o[n.dataset.c]=n.value}});
  $('pasos').onclick=x=>{const b=x.target.closest('button');if(b){const o=E.pasos[b.dataset.i];o.l=o.l===b.dataset.l?'':b.dataset.l;pinta();}};
- pinta();
+ pinta();if(d)resta();
 };
 inicio();
 const enlazado=()=>{const m=location.hash.match(/^#dev=(DEV-[\w-]+)$/i);if(m&&sigue()){history.replaceState(null,'',location.pathname);deDevolucion(m[1]);}};
