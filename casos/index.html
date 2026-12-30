@@ -54,7 +54,7 @@ nav{display:flex;gap:10px;margin-top:16px}nav button{flex:1;padding:6px;line-hei
 #hoja .dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;margin-top:1.1em}#hoja .dos>div{border:1.5px solid #17406f;padding:.7em .9em 1em}#hoja h3{display:flex;gap:.5em;align-items:center;margin:0;font-size:1.25em;color:#17406f}#hoja h3 i{margin:0}
 #hoja table{table-layout:fixed}#hoja tr{display:table-row}#hoja thead{display:table-header-group}#hoja th,#hoja td{display:table-cell;border:1px solid #bbb;padding:.36em .55em;overflow-wrap:anywhere;font-weight:400}#hoja thead th{background:#e7ecf0;font-weight:700}
 @page{size:letter;margin:.5in}
-@media print{header,.ej,nav,#form,#estado{display:none!important}main{padding:0;margin:0;max-width:none}#marco{display:block!important;border:0;margin:0 auto;width:690px;height:940px;aspect-ratio:auto}#hoja{transform:none!important;width:690px;height:940px;padding:0}}
+@media print{header,.ej,nav,#form,#estado,#pide{display:none!important}main{padding:0;margin:0;max-width:none}#marco{display:block!important;border:0;margin:0 auto;width:690px;height:940px;aspect-ratio:auto}#hoja{transform:none!important;width:690px;height:940px;padding:0}}
 @media(max-width:640px){h1{font-size:26px}header img{height:34px}.op{grid-template-columns:repeat(2,minmax(0,1fr))}.op.d3{grid-template-columns:1fr}.op[data-k=falla]{grid-template-columns:repeat(2,minmax(0,1fr))}
 thead{display:none}tr{display:grid;grid-template-columns:3fr 3fr;gap:8px;padding:14px 0;border-top:1px solid var(--linea)}th,td{border:0;padding:0}tbody th{grid-column:1/-1;font-weight:600}td:last-child{grid-column:1/-1}.li button{flex:1}td input,td input:hover{border-color:var(--linea);background:var(--campo)}}
 </style></head><body>
@@ -80,7 +80,8 @@ thead{display:none}tr{display:grid;grid-template-columns:3fr 3fr;gap:8px;padding
 <section><h2>Pasos a seguir</h2><p>Marcar cada paso completado. Si no corresponde, indicar N/A.</p>
 <table><thead><tr><th style="width:38%">Paso</th><th>Responsable</th><th style="width:19%">Fecha</th><th style="width:150px">Listo</th></tr></thead><tbody id="pasos"></tbody></table></section>
 <button type="button" id="guardar">Guardar caso</button></div>
-<p id="estado" role="status"></p></main>
+<p id="estado" role="status"></p>
+<div id="pide" hidden><label class="d" for="codigo">Código del equipo</label><input id="codigo" type="password" autocomplete="off"></div></main>
 <script src="html2canvas.min.js" defer></script>
 <script>{
 const OP={canal:['Web','Nota de venta','Mercado Libre','Falabella','Ripley','Walmart','Paris','Otra'],tipo:['Error','Falla'],donde:['Publicación','Bodega','Canal de ventas'],error:['Faltantes','Color','Formato','Otro'],falla:['No enciende','No calienta','Pieza rota','Líquido derramado','Mal embalaje','Otro']};
@@ -133,7 +134,7 @@ addEventListener('beforeprint',hoja);addEventListener('resize',()=>crece());
 const dice=t=>{$('estado').textContent=t;};
 const falta=()=>[[E.fecha,'la fecha'],[E.resp.trim(),'el responsable'],[E.canal,'el canal de ventas'],[E.num.trim(),'el número'],[E.tipo,'si es error o falla'],
  ...(E.tipo==='Error'?[[E.donde,'dónde fue el error'],[E.error,'qué pasó'],[E.error!=='Otro'||E.dError.trim(),'el detalle']]:E.tipo==='Falla'?[[E.falla,'qué falla tiene'],[E.falla!=='Otro'||E.dFalla.trim(),'el detalle']]:[])].filter(x=>!x[0]).map(x=>x[1]);
-const envia=async d=>{const c=new AbortController(),z=setTimeout(()=>c.abort(),60000);try{const x=await (await fetch(SERVICIO,{method:'POST',body:JSON.stringify(d),signal:c.signal})).json();if(!x.ok)throw Error(x.error);return x;}finally{clearTimeout(z);}};
+const envia=async d=>{const c=new AbortController(),z=setTimeout(()=>c.abort(),60000);try{const x=await (await fetch(SERVICIO,{method:'POST',body:JSON.stringify({...d,codigo}),signal:c.signal})).json();revisa(x);if(!x.ok)throw Error(x.error);return x;}finally{clearTimeout(z);}};
 // PDF de una página carta con la imagen de la hoja.
 const pdfHoja=async()=>{
  const c=await html2canvas($('hoja'),{scale:2,backgroundColor:'#ffffff',logging:false,windowWidth:900,onclone:d=>{const m=d.getElementById('marco'),h=d.getElementById('hoja');m.style.cssText='width:816px;height:1056px;overflow:visible;aspect-ratio:auto;border:0';h.style.transform='none';}});
@@ -158,11 +159,15 @@ $('guardar').onclick=async()=>{
   const x=await envia({...datos,id:E.id,fecha:dia(E.fecha)});caso.numero=x.numero;b.textContent='Guardar cambios';ver(2);dice('Caso N° '+x.numero+' guardado. Subiendo la hoja…');
   try{await envia({id:caso.id,pdf:await pdfHoja()});dice('Caso N° '+x.numero+' guardado en la hoja Casos, con su hoja en PDF.');}
   catch(e){dice('El caso N° '+x.numero+' quedó guardado, pero su hoja en PDF no se subió. Vuelve a Formulario y toca Guardar cambios.');}
- }catch(e){dice('No se confirmó el guardado. Tus datos siguen aquí: revisa la conexión y toca Guardar otra vez. No se duplicará.');}
+ }catch(e){dice(e.message==='codigo'?'Escribe el código del equipo aquí abajo y toca Guardar otra vez.':'No se confirmó el guardado. Tus datos siguen aquí: revisa la conexión y toca Guardar otra vez. No se duplicará.');}
  for(const n of[b,$('limpiar')])n.disabled=false;$('form').inert=false;
 };
 $('imprimir').onclick=()=>{hoja();window.print();};
 $('limpiar').onclick=()=>{ver(1);turno++;buscado='';avisa('');dice('');inicio(vacio());};
+// Código del equipo: solo si el script lo pide. Queda recordado en este equipo.
+let codigo='';try{codigo=localStorage.getItem('casos-codigo')||'';}catch(e){}
+$('codigo').onchange=x=>{codigo=x.target.value.trim();try{localStorage.setItem('casos-codigo',codigo);}catch(e){}$('pide').hidden=true;};
+const revisa=d=>{if(d.codigo){$('pide').hidden=false;$('codigo').value='';$('codigo').focus();throw Error('codigo');}return d;};
 // Busca el pedido y completa Vendedor, Ejecutor, Fecha de verificación y Armado por.
 let turno=0,buscado='';
 const avisa=t=>{$('aviso').textContent=t;$('varios').innerHTML='';};
@@ -177,15 +182,15 @@ const busca=async()=>{
  buscado=esta;avisa('Buscando en la planilla…');
  try{
   const c=new AbortController(),z=setTimeout(()=>c.abort(),30000);
-  const d=await (await fetch(SERVICIO+'?n='+encodeURIComponent(n)+'&canal='+encodeURIComponent(E.canal),{signal:c.signal})).json();clearTimeout(z);
+  const d=await (await fetch(SERVICIO+'?n='+encodeURIComponent(n)+'&canal='+encodeURIComponent(E.canal)+'&codigo='+encodeURIComponent(codigo),{signal:c.signal})).json();clearTimeout(z);
   if(t!==turno)return;
-  if(d.error)throw Error(d.error);
+  revisa(d);if(d.error)throw Error(d.error);
   const l=d.casos||[];
   if(!l.length)return avisa('No encontré ese número en la planilla. Revísalo o completa los datos a mano.');
   if(l.length===1&&l[0].exacto)return usa(l[0]);
   avisa('Elige el pedido correcto:');
   l.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=[x.numero,x.canal||x.origen,x.fecha,x.detalle].filter(Boolean).join(' · ');b.onclick=()=>usa(x);$('varios').append(b);});
- }catch(e){if(t===turno)avisa('No pude consultar la planilla. Revisa la conexión e intenta de nuevo, o completa los datos a mano.');}
+ }catch(e){if(t===turno)buscado='';if(t===turno)avisa(e.message==='codigo'?'Escribe el código del equipo al final de la página y vuelve a buscar.':'No pude consultar la planilla. Revisa la conexión e intenta de nuevo, o completa los datos a mano.');}
 };
 $('buscar').onclick=busca;
 const quizas=()=>{if(SERVICIO&&E.num.trim()&&buscado!==E.num.trim()+'|'+E.canal)busca();};
