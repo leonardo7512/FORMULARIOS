@@ -31,48 +31,35 @@ button[aria-pressed=true],.ok{background:var(--azul);border-color:var(--azul);co
 <div id="vCaso" hidden><button type="button" id="volver">Volver a los casos</button><div id="datos"></div>
 <label for="nombre">Quién recibe</label><input id="nombre" maxlength="40" autocomplete="off">
 <label for="texto">Qué llegó y en qué estado</label><textarea id="texto" maxlength="1000"></textarea>
-<button type="button" class="ok" id="guardar">Guardar observación</button></div>
+<button type="button" class="ok" id="guardar">Agregar observación</button></div>
 <p id="estado" role="status"></p>
 </main>
+<script src="../lista.js?v=2"></script>
 <script>{
-// Pantalla de bodega: elige un caso y agrega lo que recibió a "Observaciones de bodega" en la pestaña Casos.
+// Pantalla de bodega: elige un caso y suma lo que recibió a "Observaciones" en la pestaña Casos.
 const SERVICIO='https://script.google.com/macros/s/AKfycbwbHJmqP7NPcCvsSyppkjKrDirvfAHJiKIJK_hOYKWX-mD7tDxP5MwkRFakR0y57a_fqg/exec';
 const $=i=>document.getElementById(i),lee=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},anota=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let casos=[],pend=true,actual=null,codigo=lee('casos-codigo');const borrador={};
+let pend=true,actual=null,codigo=lee('casos-codigo');const borrador={};
 const dice=t=>{$('estado').textContent=t;};
 const pide=async(url,op)=>{const c=new AbortController(),z=setTimeout(()=>c.abort(),45000);try{const d=await (await fetch(url,{...op,signal:c.signal})).json();if(d.codigo){$('pide').hidden=false;$('codigo').focus();throw Error('codigo');}$('pide').hidden=true;return d;}finally{clearTimeout(z);}};
-const linea=(p,t,c)=>{if(t){const s=document.createElement('span');s.textContent=t;if(c)s.className=c;p.append(s);}};
-const resumen=(p,x,tit)=>{const h=document.createElement(tit);h.textContent='Caso N° '+x.numero+' · '+x.canal+' '+x.pedido;p.append(h);
- linea(p,[x.tipo,x.donde,x.que].filter(Boolean).join(' · '));linea(p,x.detalle);linea(p,[x.fecha,x.resp,x.vend&&'Vendedor '+x.vend].filter(Boolean).join(' · '),'g');linea(p,x.obs,'obs');};
-const plano=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const pinta=()=>{
- const q=plano($('q').value).split(/\s+/).filter(Boolean),l=$('lista');l.replaceChildren();
- // Al buscar se miran todos, tengan o no observación.
- const v=casos.filter(x=>q.length?q.every(p=>plano(Object.values(x).join(' ')).includes(p)):!pend||!x.obs);
- $('pend').setAttribute('aria-pressed',pend&&!q.length);$('todos').setAttribute('aria-pressed',!pend||!!q.length);
- v.forEach(x=>{const b=document.createElement('button');b.type='button';resumen(b,x,'b');b.onclick=()=>abre(x);l.append(b);});
- return v.length;
-};
-const cuenta=()=>{const n=pinta();dice(n?'':$('q').value.trim()?'No encontré ningún caso con esos datos.':pend&&casos.length?'No hay casos pendientes de observación.':'Todavía no hay casos.');};
-const carga=async()=>{
- dice('Cargando los casos…');$('act').disabled=true;
- try{const d=await pide(SERVICIO+'?lista=1&codigo='+encodeURIComponent(codigo));if(!d.lista)throw Error(d.error||'version');casos=d.lista;if(!actual)cuenta();}
- catch(e){dice(e.message==='codigo'?'Escribe el código del equipo.':e.message==='version'?'Falta actualizar el script para usar esta pantalla.':'No pude cargar los casos. Revisa la conexión y toca Actualizar.');}
- $('act').disabled=false;
-};
-const abre=x=>{actual=x;$('datos').replaceChildren();resumen($('datos'),x,'h2');$('texto').value=borrador[x.numero]||'';$('nombre').value=$('nombre').value||lee('casos-bodega');$('vLista').hidden=$('lista').hidden=true;$('vCaso').hidden=false;dice('');scrollTo(0,0);};
+const marcaBotones=()=>{const q=!!$('q').value.trim();$('pend').setAttribute('aria-pressed',pend&&!q);$('todos').setAttribute('aria-pressed',!pend||q);};
+// Pendientes: casos sin completar donde bodega todavía no ha escrito.
+const lista=casosAromaker.crea({lista:$('lista'),buscar:$('q'),dice:t=>{marcaBotones();if(!actual)dice(t);},pide:p=>pide(SERVICIO+'?'+p+'&codigo='+encodeURIComponent(codigo)),
+ filtro:x=>!pend||(x.listos<x.pasos&&!/ · Bodega - /.test(x.obs)),vacio:()=>'No hay casos pendientes de bodega.',abre:x=>abre(x)});
+const cuenta=lista.muestra,carga=async()=>{$('act').disabled=true;await lista.carga();$('act').disabled=false;};
+const abre=x=>{actual=x;$('datos').replaceChildren();casosAromaker.resumen($('datos'),x,'h2');$('texto').value=borrador[x.numero]||'';$('nombre').value=$('nombre').value||lee('casos-bodega');$('vLista').hidden=$('lista').hidden=true;$('vCaso').hidden=false;dice('');scrollTo(0,0);};
 const cierra=()=>{actual=null;$('vCaso').hidden=true;$('vLista').hidden=$('lista').hidden=false;cuenta();};
 $('texto').oninput=x=>{borrador[actual.numero]=x.target.value;};
 $('volver').onclick=cierra;$('act').onclick=carga;$('q').oninput=cuenta;
 $('pend').onclick=()=>{pend=true;$('q').value='';cuenta();};$('todos').onclick=()=>{pend=false;$('q').value='';cuenta();};
-$('entrar').onclick=()=>{codigo=$('codigo').value.trim();anota('casos-codigo',codigo);if(actual){$('pide').hidden=true;dice('Toca Guardar observación otra vez.');}else carga();};
+$('entrar').onclick=()=>{codigo=$('codigo').value.trim();anota('casos-codigo',codigo);if(actual){$('pide').hidden=true;dice('Toca Agregar observación otra vez.');}else carga();};
 $('guardar').onclick=async()=>{
  const x=actual,nombre=$('nombre').value.trim(),texto=$('texto').value.trim();
  if(!nombre||!texto)return dice(!nombre?'Falta escribir quién recibe.':'Falta escribir qué llegó.');
  anota('casos-bodega',nombre);for(const k of['guardar','volver','texto'])$(k).disabled=true;dice('Guardando…');
  try{const d=await pide(SERVICIO,{method:'POST',body:JSON.stringify({bodega:true,numero:x.numero,pedido:x.pedido,nombre,texto,codigo})});
-  if(!d.ok)throw Error(d.error);x.obs=d.obs;delete borrador[x.numero];cierra();dice('Observación guardada en el caso N° '+x.numero+'.');}
- catch(e){dice(e.message==='codigo'?'Escribe el código del equipo y vuelve a guardar.':'No se confirmó el guardado. Tu texto sigue aquí: revisa la conexión y toca Guardar otra vez. No se duplicará.');}
+  if(!d.ok)throw Error(d.error);x.obs=d.obs;delete borrador[x.numero];cierra();dice('Observación agregada en el caso N° '+x.numero+'.');}
+ catch(e){dice(e.message==='codigo'?'Escribe el código del equipo y vuelve a agregarla.':'No se confirmó el guardado. Tu texto sigue aquí: revisa la conexión y toca Agregar otra vez. No se duplicará.');}
  for(const k of['guardar','volver','texto'])$(k).disabled=false;
 };
 carga();
