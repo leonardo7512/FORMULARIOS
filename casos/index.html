@@ -89,7 +89,7 @@ thead{display:none}tr{display:grid;grid-template-columns:3fr 3fr;gap:8px;padding
 <p id="estado" role="status"></p>
 <div id="pide" hidden><label class="d" for="codigo">Código del equipo</label><input id="codigo" type="password" autocomplete="off"></div></main>
 <script src="html2canvas.min.js" defer></script>
-<script src="lista.js?v=2"></script>
+<script src="lista.js?v=3"></script>
 <script>{
 const OP={canal:['Web','Nota de venta','Mercado Libre','Falabella','Ripley','Walmart','Paris','Otra'],tipo:['Error','Falla'],donde:['Publicación','Bodega','Canal de ventas'],error:['Faltantes','Color','Formato','Otro'],falla:['No enciende','No calienta','Pieza rota','Líquido derramado','Mal embalaje','Otro']};
 const PASOS=['Recepción de mercadería','Autorización cambio / devolución','Hoja de consumo / reposición de stock','Nota de crédito','Refacturación','Devolución del dinero','Envío / retiro'];
@@ -141,7 +141,9 @@ const ro=new ResizeObserver(()=>{if(!$('marco').hidden)$('hoja').style.transform
 addEventListener('beforeprint',hoja);addEventListener('resize',()=>crece());
 // Guarda el caso en la pestaña "Casos" del log y después su hoja en PDF.
 const dice=t=>{$('estado').textContent=t;};
-const falta=()=>[[E.fecha,'la fecha'],[E.resp.trim(),'el responsable'],[E.canal,'el canal de ventas'],[E.num.trim(),'el número'],[E.tipo,'si es error o falla'],
+// El caso de una devolución puede guardarse antes de saber de qué venta es.
+const deDev=()=>E.id.startsWith('dev-');
+const falta=()=>[[E.fecha,'la fecha'],[E.resp.trim(),'el responsable'],[E.canal||deDev(),'el canal de ventas'],[E.num.trim()||deDev(),'el número'],[E.tipo,'si es error o falla'],
  ...(E.tipo==='Error'?[[E.donde,'dónde fue el error'],[E.error,'qué pasó'],[E.error!=='Otro'||E.dError.trim(),'el detalle']]:E.tipo==='Falla'?[[E.falla,'qué falla tiene'],[E.falla!=='Otro'||E.dFalla.trim(),'el detalle']]:[])].filter(x=>!x[0]).map(x=>x[1]);
 const envia=async d=>{const c=new AbortController(),z=setTimeout(()=>c.abort(),60000);try{const x=await (await fetch(SERVICIO,{method:'POST',body:JSON.stringify({...d,codigo}),signal:c.signal})).json();revisa(x);if(x.cambio)throw Error('cambio');if(!x.ok)throw Error(x.error);return x;}finally{clearTimeout(z);}};
 // PDF de una página carta con la imagen de la hoja.
@@ -194,6 +196,19 @@ const abre=async n=>{
  }catch(x){dice(x.message==='codigo'?'Escribe el código del equipo y vuelve a abrirlo.':x.message==='no'?'Ese caso ya no está en la planilla. Toca Actualizar.':'No pude abrir el caso. Revisa la conexión e intenta de nuevo.');}
  $('vCasos').inert=false;
 };
+// Enlace desde Devoluciones (#dev=DEV-...): abre su caso o prepara uno nuevo con sus datos.
+const deDevolucion=async id=>{
+ dice('Buscando la devolución '+id+'…');$('form').inert=true;
+ let d=null;
+ try{d=await consulta('dev='+encodeURIComponent(id));if(!('dev' in d))throw Error('version');
+  if(d.numero){$('form').inert=false;return abre(d.numero);}
+  const x=d.dev;if(!x)throw Error('no');
+  turno++;sucio=false;avisa('');inicio({...vacio(),id:x.id.toLowerCase(),abierto:true,obs:x.obs,canal:x.canal,num:x.num,vend:x.vend,tipo:x.tipo,dError:x.tipo==='Error'?x.detalle:'',dFalla:x.tipo==='Error'?'':x.detalle,
+   pasos:PASOS.map((_,i)=>i?{r:'',f:'',l:''}:{r:x.recibido,f:x.fecha,l:'Listo'})});
+  dice('');avisa(x.num?'':'Sin venta asociada. Puedes guardar el caso igual y completarlo después.');quizas();
+ }catch(e){dice(e.message==='codigo'?'Escribe el código del equipo y vuelve a abrir el enlace.':e.message==='version'?'Falta actualizar el script para crear casos desde una devolución.':e.message==='no'?'No encontré esa devolución en la planilla.':'No pude abrir la devolución. Revisa la conexión y vuelve a tocar el enlace.');}
+ $('form').inert=false;
+};
 $('imprimir').onclick=()=>{if(!$('vCasos').hidden)ver(2);hoja();window.print();};
 // Avisa antes de perder algo escrito y sin guardar.
 let sucio=false;const cambia=()=>{sucio=true;};$('form').addEventListener('input',cambia);$('form').addEventListener('click',x=>{if(x.target.closest('.op button,.li button'))cambia();});
@@ -244,4 +259,6 @@ const inicio=d=>{
  pinta();
 };
 inicio();
+const enlazado=()=>{const m=location.hash.match(/^#dev=(DEV-[\w-]+)$/i);if(m&&sigue()){history.replaceState(null,'',location.pathname);deDevolucion(m[1]);}};
+addEventListener('hashchange',enlazado);enlazado();
 }</script></body></html>

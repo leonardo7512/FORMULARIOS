@@ -4,7 +4,7 @@ const casosAromaker = {
   plano: t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),
   resumen(p, x, titulo) {
     const linea = (t, c) => { if (!t) return; const s = document.createElement('span'); s.textContent = t; if (c) s.className = c; p.append(s); };
-    const h = document.createElement(titulo); h.textContent = 'Caso N° ' + x.numero + ' · ' + x.canal + ' ' + x.pedido; p.append(h);
+    const h = document.createElement(titulo); h.textContent = 'Caso N° ' + x.numero + ' · ' + (x.pedido ? x.canal + ' ' + x.pedido : 'Sin venta asociada'); p.append(h);
     linea([x.tipo, x.donde, x.que].filter(Boolean).join(' · ')); linea(x.detalle);
     linea([x.fecha, x.resp, x.vend && 'Vendedor ' + x.vend].filter(Boolean).join(' · '), 'g');
     linea(x.listos >= x.pasos ? 'Completo' : 'Pasos listos: ' + x.listos + ' de ' + x.pasos, 'g');
