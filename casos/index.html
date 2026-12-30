@@ -45,13 +45,14 @@ nav{display:flex;gap:10px;margin-top:16px}nav button{flex:1;padding:6px;line-hei
 #marco{margin-top:20px;border:1px solid var(--linea);overflow:hidden;position:relative;aspect-ratio:816/1056}
 #hoja{position:absolute;top:0;left:0;width:816px;height:1056px;padding:58px 63px;background:#fff;color:#111;transform-origin:0 0;font-size:15px;line-height:1.35;color-scheme:light;overflow:hidden}
 #hoja .t{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #17406f;padding-bottom:14px}#hoja .t img{height:38px}
-#hoja h2{font-size:1.75em;margin:0;color:#17406f}#hoja h4{font-size:1em;margin:1.15em 0 .45em}
+#hoja h2{font-size:1.75em;margin:0;color:#17406f}#hoja h4{font-size:1em;margin:.85em 0 .3em}
 #hoja p{margin:0 0 .6em;color:#444;font-size:.87em}
 #hoja .v{border-bottom:1px solid #999;min-height:1.6em;overflow-wrap:anywhere}#hoja .c+.v{margin-top:.6em}
 #hoja .c{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5em 1em}#hoja .c.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
 #hoja .c span{display:flex;gap:.5em;align-items:flex-start}#hoja i{flex:none;width:1.05em;height:1.05em;border:1.5px solid #333;margin-top:.13em;font:700 .95em/1 Inter,sans-serif;display:grid;place-items:center}
-#hoja .c.una{grid-template-columns:1fr}#hoja .c.par{grid-template-columns:repeat(2,minmax(0,1fr))}#hoja .dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;margin-top:1.1em}#hoja .dos>div{border:1.5px solid #17406f;padding:.7em .9em 1em}#hoja h3{display:flex;gap:.5em;align-items:center;margin:0;font-size:1.25em;color:#17406f}#hoja h3 i{margin:0}
-#hoja table{table-layout:fixed}#hoja tr{display:table-row}#hoja thead{display:table-header-group}#hoja th,#hoja td{display:table-cell;border:1px solid #bbb;padding:.5em .55em;overflow-wrap:anywhere;font-weight:400}#hoja thead th{background:#e7ecf0;font-weight:700}
+#hoja .c.una{grid-template-columns:1fr}#hoja .c.par{grid-template-columns:repeat(2,minmax(0,1fr))}#obs div{height:32px;border-bottom:1px solid #999}#hoja h4+p{margin-bottom:.4em}
+#hoja .dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;margin-top:1.1em}#hoja .dos>div{border:1.5px solid #17406f;padding:.7em .9em 1em}#hoja h3{display:flex;gap:.5em;align-items:center;margin:0;font-size:1.25em;color:#17406f}#hoja h3 i{margin:0}
+#hoja table{table-layout:fixed}#hoja tr{display:table-row}#hoja thead{display:table-header-group}#hoja th,#hoja td{display:table-cell;border:1px solid #bbb;padding:.36em .55em;overflow-wrap:anywhere;font-weight:400}#hoja thead th{background:#e7ecf0;font-weight:700}
 @page{size:letter;margin:.5in}
 @media print{header,.ej,nav,#form,#estado{display:none!important}main{padding:0;margin:0;max-width:none}#marco{display:block!important;border:0;margin:0 auto;width:690px;height:940px;aspect-ratio:auto}#hoja{transform:none!important;width:690px;height:940px;padding:0}}
 @media(max-width:640px){h1{font-size:26px}header img{height:34px}.op{grid-template-columns:repeat(2,minmax(0,1fr))}.op.d3{grid-template-columns:1fr}.op[data-k=falla]{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -115,8 +116,13 @@ const hoja=()=>{
  <div class="f">${conVend?raya(ambos?'N° de pedido o nota de venta':'N° de nota de venta',E.num,1)+raya('Vendedor',E.vend,1):raya('N° de pedido',E.num).replace('<div>','<div style="grid-column:1/-1">')}${raya('Ejecutor',E.ejec)}${raya('Fecha de verificación',E.verif)}${raya('Armado por',E.armado)}</div>
  ${ambos?dos():caso(e,f)}
  <h4>Pasos a seguir</h4><p>Marcar cada paso completado. Si no corresponde, indicar N/A.</p>
- <table><thead><tr><th style="width:42%">Paso</th><th>Responsable</th><th style="width:18%">Fecha</th><th style="width:10%">Listo</th></tr></thead><tbody>${PASOS.map((p,i)=>{const o=ambos?{r:'',f:'',l:''}:E.pasos[i];return `<tr><td>${p}</td><td>${esc(o.r)}</td><td>${esc(o.f)}</td><td>${o.l==='Listo'?'Sí':o.l}</td></tr>`}).join('')}</tbody></table>`;
- let n=18;do h.style.fontSize=n+'px';while(h.scrollHeight>h.clientHeight&&(n-=.5)>6);
+ <table><thead><tr><th style="width:42%">Paso</th><th>Responsable</th><th style="width:18%">Fecha</th><th style="width:10%">Listo</th></tr></thead><tbody>${PASOS.map((p,i)=>{const o=ambos?{r:'',f:'',l:''}:E.pasos[i];return `<tr><td>${p}</td><td>${esc(o.r)}</td><td>${esc(o.f)}</td><td>${o.l==='Listo'?'Sí':o.l}</td></tr>`}).join('')}</tbody></table>
+ <h4>Observaciones de bodega</h4><p>Escribir a mano el estado de lo que se recibe.</p><div id="obs"></div>`;
+ // Al menos 4 líneas para escribir a mano; después se agregan todas las que quepan.
+ const obs=$('obs'),mas=()=>obs.append(document.createElement('div'));for(let k=0;k<4;k++)mas();
+ let n=15;do h.style.fontSize=n+'px';while(h.scrollHeight>h.clientHeight&&(n-=.5)>6);
+ while(h.scrollHeight<=h.clientHeight&&obs.children.length<20)mas();
+ if(h.scrollHeight>h.clientHeight&&obs.children.length>4)obs.lastChild.remove();
  h.style.transform='scale('+m.clientWidth/816+')';m.hidden=oculto;
 };
 const ver=n=>{ambos=n===3;$('marco').hidden=n===1;$('form').hidden=n!==1;for(const i of[1,2,3])$('b'+i).setAttribute('aria-pressed',i===n);if(n===1)crece();else hoja();};
